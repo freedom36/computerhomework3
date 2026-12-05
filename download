@@ -1,0 +1,8 @@
+node_modules/
+.wrangler/
+*.zip
+.DS_Store
+
+# 旧版本目录（保留在本地即可，不参与 Pages 部署）
+backend/
+frontend/
