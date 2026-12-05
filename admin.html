@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>化验小记 · 数据管理</title>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;font-family:"Microsoft Yahei",sans-serif}
+  body{
+    min-height:100vh;color:#e8ecff;padding:18px 14px 40px;
+    background:
+      radial-gradient(circle at 12% 12%, rgba(90,110,255,.30), transparent 45%),
+      radial-gradient(circle at 88% 6%, rgba(150,80,255,.26), transparent 42%),
+      radial-gradient(circle at 50% 108%, rgba(0,200,255,.20), transparent 46%),
+      linear-gradient(135deg,#05060f,#0b1030 45%,#04050e);
+    background-attachment:fixed;
+  }
+  a{color:#9fc4ff;text-decoration:none}
+  .bar{
+    max-width:1100px;margin:0 auto 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;
+    padding:14px 18px;border-radius:16px;
+    background:rgba(255,255,255,.06);border:1px solid rgba(140,160,255,.22);
+    backdrop-filter:blur(10px);
+  }
+  .bar h1{font-size:18px;font-weight:600;letter-spacing:.5px}
+  .bar .spacer{flex:1}
+  .bar input{
+    width:200px;padding:8px 12px;border-radius:9px;font-size:13px;
+    background:rgba(10,14,40,.7);border:1px solid rgba(140,160,255,.3);color:#e8ecff;outline:none;
+  }
+  .bar input:focus{border-color:#6b8cff}
+  .layout{max-width:1100px;margin:0 auto;display:grid;grid-template-columns:290px 1fr;gap:16px}
+  @media (max-width:860px){.layout{grid-template-columns:1fr}}
+  .card{
+    background:rgba(255,255,255,.06);border:1px solid rgba(140,160,255,.22);border-radius:16px;
+    backdrop-filter:blur(10px);padding:16px;
+  }
+  .list{max-height:74vh;overflow-y:auto}
+  .list-item{
+    padding:9px 11px;border-radius:10px;cursor:pointer;font-size:13.5px;line-height:1.5;
+    border:1px solid transparent;margin-bottom:5px;color:#c9d4ff;
+  }
+  .list-item:hover{background:rgba(107,140,255,.14)}
+  .list-item.on{background:rgba(107,140,255,.22);border-color:#5d7cff;color:#fff}
+  .list-item .c{font-size:11.5px;color:#8fa0d8;display:block;margin-top:2px}
+  .field{margin-bottom:12px}
+  .field label{display:block;font-size:12.5px;color:#9fb6ff;margin-bottom:5px;font-weight:600}
+  .field input,.field textarea,.field select{
+    width:100%;padding:9px 11px;border-radius:9px;font-size:13.5px;line-height:1.65;
+    background:rgba(10,14,40,.7);border:1px solid rgba(140,160,255,.3);color:#e8ecff;outline:none;
+    font-family:inherit;resize:vertical;
+  }
+  .field input:focus,.field textarea:focus,.field select:focus{border-color:#6b8cff}
+  .hint{font-size:11.5px;color:#8fa0d8;margin-top:4px}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:540px){.row{grid-template-columns:1fr}}
+  .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px;position:sticky;bottom:0;padding-top:10px;background:linear-gradient(180deg,transparent,rgba(5,6,15,.85) 40%)}
+  button{
+    padding:10px 18px;border:none;border-radius:10px;font-size:13.5px;font-weight:600;cursor:pointer;
+    font-family:inherit;transition:filter .15s;
+  }
+  button:hover{filter:brightness(1.12)}
+  .p{background:linear-gradient(135deg,#4d7cff,#8b4bff);color:#fff}
+  .g{background:rgba(255,255,255,.1);color:#c9d4ff;border:1px solid rgba(140,160,255,.3)}
+  .d{background:rgba(255,92,138,.16);color:#ff9db8;border:1px solid rgba(255,92,138,.4)}
+  #msg{font-size:12.5px;color:#9fc4ff;align-self:center}
+  #msg.err{color:#ff9db8}
+  #msg.ok{color:#7ef2c0}
+  .empty{color:#8fa0d8;font-size:13px;text-align:center;padding:26px 10px}
+</style>
+</head>
+<body>
+  <div class="bar">
+    <h1>化验小记 · 数据管理</h1>
+    <a href="index.html">← 返回首页</a>
+    <span class="spacer"></span>
+    <input id="token" type="password" placeholder="管理口令（ADMIN_TOKEN）" autocomplete="off">
+    <button class="g" id="saveToken" type="button">记住口令</button>
+  </div>
+
+  <div class="layout">
+    <div class="card">
+      <div style="display:flex;align-items:center;margin-bottom:10px">
+        <b style="font-size:13.5px">实验列表</b>
+        <span class="spacer" style="flex:1"></span>
+        <button class="g" id="newBtn" type="button" style="padding:6px 12px;font-size:12.5px">＋ 新建</button>
+      </div>
+      <div class="list" id="list"><div class="empty">加载中…</div></div>
+    </div>
+
+    <div class="card" id="editor" hidden>
+      <div class="field">
+        <label>实验名称</label>
+        <input id="f_name" placeholder="如：酸碱中和滴定实验">
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>分类</label>
+          <select id="f_category">
+            <option value="无机化学">无机化学</option>
+            <option value="有机化学">有机化学</option>
+            <option value="仪器分析">仪器分析</option>
+            <option value="物理化学">物理化学</option>
+            <option value="未分类">未分类</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>当前编辑</label>
+          <input id="f_id" readonly placeholder="新建记录">
+        </div>
+      </div>
+      <div class="field"><label>实验原理</label><textarea id="f_principle" rows="3"></textarea></div>
+      <div class="field"><label>仪器</label><textarea id="f_instrument" rows="2"></textarea></div>
+      <div class="field"><label>试剂</label><textarea id="f_reagent" rows="2"></textarea></div>
+      <div class="field">
+        <label>步骤</label>
+        <textarea id="f_step" rows="5"></textarea>
+        <div class="hint">每步之间用两个竖线 || 分隔，首页会按此拆成有序列表</div>
+      </div>
+      <div class="row">
+        <div class="field"><label>实验现象/结果</label><textarea id="f_result" rows="3"></textarea></div>
+        <div class="field"><label>注意事项</label><textarea id="f_caution" rows="3"></textarea></div>
+      </div>
+      <div class="btns">
+        <button class="p" id="save" type="button">保存</button>
+        <button class="d" id="del" type="button">删除</button>
+        <span id="msg"></span>
+      </div>
+    </div>
+
+    <div class="card" id="placeholder">
+      <div class="empty">从左侧选择一个实验开始编辑，或点击「新建」</div>
+    </div>
+  </div>
+
+<script>
+var API = '';
+var state = { list: [], currentId: null, dirty: false };
+
+function $(id){ return document.getElementById(id); }
+function esc(s){ return String(s == null ? '' : s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function msg(text, type){
+  var m = $('msg');
+  m.textContent = text || '';
+  m.className = type || '';
+}
+function token(){ return $('token').value.trim(); }
+
+function req(path, options){
+  var opt = options || {};
+  var headers = { 'content-type': 'application/json' };
+  if (token()) headers['authorization'] = 'Bearer ' + token();
+  return fetch(API + path, {
+    method: opt.method || 'GET',
+    headers: headers,
+    body: opt.body ? JSON.stringify(opt.body) : undefined
+  }).then(function(r){
+    return r.json().catch(function(){ return { code: r.status, msg: '服务器返回了非 JSON（状态码 ' + r.status + '）' }; });
+  });
+}
+
+function loadList(){
+  $('list').innerHTML = '<div class="empty">加载中…</div>';
+  req('/api/experiment-list').then(function(res){
+    if (!res || res.code !== 200){ $('list').innerHTML = '<div class="empty">' + esc((res && res.msg) || '加载失败') + '</div>'; return; }
+    state.list = res.data || [];
+    if (!state.list.length){ $('list').innerHTML = '<div class="empty">还没有实验，点击「新建」添加</div>'; return; }
+    $('list').innerHTML = state.list.map(function(it){
+      return '<div class="list-item' + (it.id === state.currentId ? ' on' : '') + '" data-id="' + it.id + '">'
+        + esc(it.name) + '<span class="c">' + esc(it.category || '未分类') + ' · #' + it.id + '</span></div>';
+    }).join('');
+  }).catch(function(e){
+    $('list').innerHTML = '<div class="empty">请求失败：' + esc(e.message) + '</div>';
+  });
+}
+
+function fill(data){
+  $('f_id').value = data.id || '';
+  $('f_name').value = data.name || '';
+  var cat = data.category || '未分类';
+  var sel = $('f_category');
+  var has = false;
+  for (var i = 0; i < sel.options.length; i++){ if (sel.options[i].value === cat) has = true; }
+  if (!has){ var o = document.createElement('option'); o.value = cat; o.textContent = cat; sel.appendChild(o); }
+  sel.value = cat;
+  ['principle','instrument','reagent','step','result','caution'].forEach(function(k){
+    $('f_' + k).value = data[k] || '';
+  });
+  $('editor').hidden = false;
+  $('placeholder').hidden = true;
+  msg('');
+}
+
+function openItem(id){
+  state.currentId = id;
+  Array.prototype.forEach.call(document.querySelectorAll('.list-item'), function(el){
+    el.classList.toggle('on', Number(el.getAttribute('data-id')) === id);
+  });
+  msg('加载中…');
+  req('/api/experiment-info?id=' + id).then(function(res){
+    if (!res || res.code !== 200){ msg((res && res.msg) || '加载失败', 'err'); return; }
+    fill(res.data || {});
+  }).catch(function(e){ msg('请求失败：' + e.message, 'err'); });
+}
+
+function collect(){
+  var out = {
+    name: $('f_name').value.trim(),
+    category: $('f_category').value,
+    principle: $('f_principle').value.trim(),
+    instrument: $('f_instrument').value.trim(),
+    reagent: $('f_reagent').value.trim(),
+    step: $('f_step').value.trim(),
+    result: $('f_result').value.trim(),
+    caution: $('f_caution').value.trim()
+  };
+  return out;
+}
+
+function save(){
+  var body = collect();
+  if (!body.name){ msg('实验名称不能为空', 'err'); $('f_name').focus(); return; }
+  if (!token()){ msg('请先填写管理口令', 'err'); $('token').focus(); return; }
+  var id = $('f_id').value;
+  var path = id ? '/api/experiments?id=' + id : '/api/experiments';
+  var method = id ? 'PUT' : 'POST';
+  msg('保存中…');
+  req(path, { method: method, body: body }).then(function(res){
+    if (!res || res.code !== 200){ msg((res && res.msg) || '保存失败', 'err'); return; }
+    msg(res.msg + (id ? '' : '（新 id：' + (res.data && res.data.id) + '）'), 'ok');
+    if (!id && res.data && res.data.id){ state.currentId = res.data.id; $('f_id').value = res.data.id; }
+    loadList();
+  }).catch(function(e){ msg('请求失败：' + e.message, 'err'); });
+}
+
+function removeItem(){
+  var id = $('f_id').value;
+  if (!id){ msg('请先从左侧选择一个实验', 'err'); return; }
+  if (!token()){ msg('请先填写管理口令', 'err'); return; }
+  if (!confirm('确定删除「' + $('f_name').value + '」？删除后无法恢复。')) return;
+  req('/api/experiments?id=' + id, { method: 'DELETE' }).then(function(res){
+    if (!res || res.code !== 200){ msg((res && res.msg) || '删除失败', 'err'); return; }
+    msg('已删除', 'ok');
+    state.currentId = null;
+    $('editor').hidden = true;
+    $('placeholder').hidden = false;
+    loadList();
+  }).catch(function(e){ msg('请求失败：' + e.message, 'err'); });
+}
+
+$('list').addEventListener('click', function(e){
+  var item = e.target.closest('.list-item');
+  if (item) openItem(Number(item.getAttribute('data-id')));
+});
+$('newBtn').addEventListener('click', function(){
+  state.currentId = null;
+  fill({});
+  $('f_id').value = '';
+  document.querySelectorAll('.list-item').forEach(function(el){ el.classList.remove('on'); });
+  $('f_name').focus();
+});
+$('save').addEventListener('click', save);
+$('del').addEventListener('click', removeItem);
+$('saveToken').addEventListener('click', function(){
+  try{ localStorage.setItem('hy_admin_token', token()); }catch(e){}
+  msg(token() ? '口令已保存在本浏览器' : '已清除口令', 'ok');
+});
+try{
+  var saved = localStorage.getItem('hy_admin_token');
+  if (saved) $('token').value = saved;
+}catch(e){}
+loadList();
+</script>
+</body>
+</html>

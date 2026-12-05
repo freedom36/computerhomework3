@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>化验小记</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <!-- 粒子背景画布 -->
+  <canvas id="bgCanvas"></canvas>
+
+  <!-- 主题切换按钮 -->
+  <button id="themeToggle" class="theme-toggle" title="切换到浅色模式">🌙</button>
+
+  <div class="container">
+    <h1>化验小记</h1>
+
+    <!-- 状态提示条 -->
+    <div id="tip" class="status-bar loading">
+      <span class="status-dot"></span>
+      <span id="tipText">正在连接后端……</span>
+      <button id="retryBtn" class="btn-retry">重试</button>
+    </div>
+
+    <!-- 分类筛选 -->
+    <div class="select-box-wrap">
+      <label>🧬 实验分类</label>
+      <select id="categorySelect" disabled>
+        <option value="">--全部分类--</option>
+        <option value="无机化学">无机化学</option>
+        <option value="有机化学">有机化学</option>
+        <option value="仪器分析">仪器分析</option>
+        <option value="物理化学">物理化学</option>
+      </select>
+    </div>
+
+    <!-- 搜索区 -->
+    <div class="search-area">
+      <input type="text" id="searchInput" placeholder="搜索实验，如：滴定、粗食盐、阿司匹林">
+      <button id="searchBtn" disabled>搜索</button>
+      <button id="resetBtn" class="btn-reset" disabled>重置</button>
+    </div>
+
+    <!-- 实验下拉选择 -->
+    <div class="select-box-wrap">
+      <label>📋 选择预习实验</label>
+      <select id="expSelect" disabled>
+        <option value="">--请选择实验--</option>
+      </select>
+    </div>
+
+    <!-- 详情区 -->
+    <div id="expInfo" class="experiment-detail"></div>
+  </div>
+
+  <!-- 返回顶部 -->
+  <button id="backTop" class="back-top">↑</button>
+
+  <script src="js/particles.js"></script>
+  <script src="js/api.js"></script>
+</body>
+</html>
